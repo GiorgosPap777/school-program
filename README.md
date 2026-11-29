@@ -163,7 +163,7 @@ its own needs no bump: `data/schedule.json` is fetched network-first.
 
 No flags are normally needed: `--version` defaults to the creation date in the
 PDF footer, and `--valid-from` / `--valid-to` to the «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ
-23-11-26» banner aSc prints under every grid. Pass them only to override what the
+30-11-26» banner aSc prints under every grid. Pass them only to override what the
 PDF says. A revision with no end date in the banner simply has no `validTo`, and
 the app's footer reads «ισχύει από …» instead of a range.
 
@@ -266,10 +266,10 @@ Everything is standard library / plain browser APIs. No npm, no pip, no bundler.
 ```jsonc
 {
   "schemaVersion": 1,
-  "version": "2026-11-20",               // compared for update detection
-  "generatedAt": "2026-11-21T19:02:06+00:00",
-  "sourceDate": "2026-11-20",            // the date printed in the PDF footer
-  "validFrom": "2026-11-23", "validTo": "2026-11-27",   // read off the PDF's own banner
+  "version": "2026-11-27",               // compared for update detection
+  "generatedAt": "2026-11-29T19:01:26+00:00",
+  "sourceDate": "2026-11-27",            // the date printed in the PDF footer
+  "validFrom": "2026-11-30", "validTo": "2026-12-04",   // read off the PDF's own banner
   "days": ["Δευτέρα", "…"],
   "periods": [{ "n": 1, "start": "08:10", "end": "08:55" }],
   "rooms": { "ΕΠ": "Εργαστήριο Πληροφορικής" },
@@ -637,7 +637,7 @@ http://localhost:8080/?now=2026-09-19T12:00    # Saturday
 ## Notes and known limits
 
 - **The PDF says when it starts.** Every page carries a banner —
-  «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ 23-11-26», sometimes with an «εως …» end — and the
+  «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ 30-11-26», sometimes with an «εως …» end — and the
   converter reads `validFrom`/`validTo` from it instead of from a flag that is
   easy to forget or mistype. The report prints the banner it found.
 - **…but the banner can be stale.** aSc keeps the banner text from the file it
