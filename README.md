@@ -163,7 +163,7 @@ its own needs no bump: `data/schedule.json` is fetched network-first.
 
 No flags are normally needed: `--version` defaults to the creation date in the
 PDF footer, and `--valid-from` / `--valid-to` to the «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ
-7-12-26» banner aSc prints under every grid. Pass them only to override what the
+14-12-26» banner aSc prints under every grid. Pass them only to override what the
 PDF says. A revision with no end date in the banner simply has no `validTo`, and
 the app's footer reads «ισχύει από …» instead of a range.
 
@@ -267,9 +267,9 @@ Everything is standard library / plain browser APIs. No npm, no pip, no bundler.
 {
   "schemaVersion": 1,
   "version": "2026-12-04",               // compared for update detection
-  "generatedAt": "2026-12-06T19:02:08+00:00",
+  "generatedAt": "2026-12-12T19:01:35+00:00",
   "sourceDate": "2026-12-04",            // the date printed in the PDF footer
-  "validFrom": "2026-12-07",             // read off the PDF's own banner; no end date, so no validTo
+  "validFrom": "2026-12-14",             // from the school's post title (the PDF's banner still says 7-12-26); no end date, so no validTo
   "days": ["Δευτέρα", "…"],
   "periods": [{ "n": 1, "start": "08:10", "end": "08:55" }],
   "rooms": { "ΕΠ": "Εργαστήριο Πληροφορικής" },
@@ -637,7 +637,7 @@ http://localhost:8080/?now=2026-09-19T12:00    # Saturday
 ## Notes and known limits
 
 - **The PDF says when it starts.** Every page carries a banner —
-  «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ 7-12-26», sometimes with an «εως …» end — and the
+  «ΩΡΟΛΟΓΙΟ ΠΡΟΓΡΑΜΜΑ ΑΠΟ 14-12-26», sometimes with an «εως …» end — and the
   converter reads `validFrom`/`validTo` from it instead of from a flag that is
   easy to forget or mistype. The report prints the banner it found.
 - **…but the banner can be stale.** aSc keeps the banner text from the file it
