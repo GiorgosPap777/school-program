@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Πρόγραμμα Καθηγητών — 7ο ΓΕΛ Ηρακλείου</title>
+<meta name="description" content="Το εβδομαδιαίο πρόγραμμα κάθε καθηγητή του 7ου ΓΕΛ Ηρακλείου, με ζωντανή επισήμανση της τρέχουσας ώρας.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Καθηγητές">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<!-- app.css is the student app's, shared; teachers.css is what differs. -->
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="teachers.css">
+<script>
+/* The teacher's colours, before anything is drawn. app.js only runs once the
+   page below has been parsed, which is late enough to flash the default teal
+   on every launch. Mirrors applyTheme() there, which does the rest. */
+(function () {
+  try {
+    var theme = JSON.parse(localStorage.getItem('gel7t.theme.v1'));
+    var root = document.documentElement;
+    if (!theme || !/^(amoled|pink|custom)$/.test(theme.preset)) return;
+    root.setAttribute('data-theme', theme.preset);
+    if (theme.preset !== 'custom' || !theme.vars) return;
+    for (var prop in theme.vars) root.style.setProperty(prop, theme.vars[prop]);
+  } catch (err) { /* no storage, or nothing usable in it: the default colours */ }
+})();
+</script>
+</head>
+<body>
+
+<div class="topbar">
+<div id="banners" class="banners" aria-live="polite"></div>
+<header class="app-bar">
+  <div class="app-bar__text">
+    <h1 class="app-bar__title">Καθηγητές</h1>
+    <p class="app-bar__sub" id="barSub">7ο ΓΕΛ Ηρακλείου</p>
+  </div>
+  <div class="app-bar__actions">
+    <button type="button" id="installBtn" class="icon-btn" hidden
+            aria-label="Εγκατάσταση εφαρμογής" title="Εγκατάσταση">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    </button>
+    <button type="button" id="schoolBtn" class="icon-btn"
+            aria-label="Σχολείο: καθηγητές, τμήματα, αίθουσες" title="Σχολείο">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></svg>
+    </button>
+    <button type="button" id="dutyBtn" class="icon-btn"
+            aria-label="Εφημερίες και σημειώσεις" title="Εφημερίες και σημειώσεις">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 12.6v5M9.5 15.1h5"/></svg>
+    </button>
+    <button type="button" id="themeBtn" class="icon-btn"
+            aria-label="Εμφάνιση" title="Εμφάνιση">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2a1.7 1.7 0 0 1 1.3-2.9H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><circle cx="7.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.4" cy="11" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" id="settingsBtn" class="icon-btn"
+            aria-label="Ρυθμίσεις" title="Ρυθμίσεις">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Προβολή">
+  <button type="button" class="tabs__btn is-active" role="tab" data-view="today"
+          id="tab-today" aria-selected="true" aria-controls="view-today">Σήμερα</button>
+  <button type="button" class="tabs__btn" role="tab" data-view="week"
+          id="tab-week" aria-selected="false" aria-controls="view-week">Εβδομάδα</button>
+</nav>
+</div>
+
+<main id="main" class="main">
+
+  <div id="loadError" class="load-error" role="alert" hidden>
+    <p id="loadErrorText"></p>
+    <button type="button" id="retryBtn" class="primary-btn">Δοκιμάστε ξανά</button>
+  </div>
+
+  <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
+    <div id="statusCard" class="status"></div>
+    <ol id="todayList" class="periods"></ol>
+  </section>
+
+  <section id="view-week" class="view" role="tabpanel" aria-labelledby="tab-week" hidden>
+    <div class="week-head">
+      <div class="daystrip" id="dayStrip" role="tablist" aria-label="Ημέρα"></div>
+      <button type="button" id="gridToggle" class="ghost-btn" aria-pressed="false">Πλέγμα</button>
+    </div>
+    <ol id="weekList" class="periods"></ol>
+    <div id="weekGrid" class="gridwrap" hidden></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p id="footMeta"></p>
+  <button type="button" id="checkBtn" class="ghost-btn">Έλεγχος για νέο πρόγραμμα</button>
+</footer>
+
+<dialog id="staleAlert" class="alert" role="alertdialog" aria-labelledby="staleTitle" aria-describedby="staleText">
+  <p class="alert__icon" aria-hidden="true">⚠</p>
+  <h2 id="staleTitle">Το πρόγραμμα έχει λήξει</h2>
+  <p id="staleText"></p>
+  <button type="button" id="staleOk" class="alert__btn">Κατάλαβα</button>
+</dialog>
+
+<!-- Who is using the app -->
+<dialog id="picker" class="sheet" aria-labelledby="pickerTitle">
+  <div class="sheet__inner">
+    <div class="sheet__bar">
+      <h2 id="pickerTitle">Το όνομά σας</h2>
+      <button type="button" id="pickerClose" class="icon-btn" aria-label="Κλείσιμο">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet__tools" id="pickerTools">
+      <input type="search" id="pickerSearch" class="text-input" placeholder="Αναζήτηση ονόματος ή μαθήματος"
+             aria-label="Αναζήτηση ονόματος ή μαθήματος" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div class="sheet__body">
+      <ul id="pickerList" class="friends"></ul>
+    </div>
+  </div>
+</dialog>
+
+<!-- The whole school at one hour: colleagues, classes, rooms — or one week -->
+<dialog id="schoolSheet" class="sheet" aria-labelledby="schoolTitle">
+  <div class="sheet__inner">
+    <div class="sheet__bar">
+      <button type="button" id="schoolBack" class="icon-btn" aria-label="Πίσω στη λίστα" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <h2 id="schoolTitle">Σχολείο</h2>
+      <button type="button" id="schoolClose" class="icon-btn" aria-label="Κλείσιμο">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body" id="schoolBody">
+      <div id="schoolLists" class="friends-pane">
+        <div class="seg" role="tablist" aria-label="Τι να δείξει">
+          <button type="button" class="seg__btn is-active" role="tab" data-tab="people" aria-selected="true">Καθηγητές</button>
+          <button type="button" class="seg__btn" role="tab" data-tab="classes" aria-selected="false">Τμήματα</button>
+          <button type="button" class="seg__btn" role="tab" data-tab="rooms" aria-selected="false">Αίθουσες</button>
+        </div>
+        <div class="friends-head">
+          <button type="button" id="schoolPrev" class="icon-btn" aria-label="Προηγούμενη ώρα">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <div class="friends-head__when" id="schoolWhen" aria-live="polite"></div>
+          <button type="button" id="schoolNext" class="icon-btn" aria-label="Επόμενη ώρα">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="friends-foot">
+          <button type="button" id="schoolNow" class="ghost-btn" hidden>Πίσω στην τωρινή ώρα</button>
+        </div>
+        <div id="peopleTools" class="finder">
+          <input type="search" id="schoolSearch" class="text-input" placeholder="Όνομα ή μάθημα"
+                 aria-label="Αναζήτηση ονόματος ή μαθήματος" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" id="freeOnly" class="chip" aria-pressed="false">Ελεύθεροι</button>
+        </div>
+        <div id="gradeTools" class="chips" hidden></div>
+        <ul id="schoolList" class="friends"></ul>
+      </div>
+      <div id="schoolWeek" class="friends-pane" hidden>
+        <p id="weekAbout" class="field__note"></p>
+        <div class="daystrip" id="schoolDays" role="tablist" aria-label="Ημέρα"></div>
+        <ol id="schoolDay" class="periods"></ol>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- The teacher's own entries: the list, or the one being written -->
+<dialog id="dutySheet" class="sheet" aria-labelledby="dutyTitle">
+  <div class="sheet__inner">
+    <div class="sheet__bar">
+      <button type="button" id="dutyBack" class="icon-btn" aria-label="Πίσω στη λίστα" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <h2 id="dutyTitle">Εφημερίες και σημειώσεις</h2>
+      <button type="button" id="dutyClose" class="icon-btn" aria-label="Κλείσιμο">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body" id="dutyBody"></div>
+    <div class="sheet__foot" id="dutyFoot" hidden>
+      <p id="dutyHint" class="hint" aria-live="polite"></p>
+      <button type="button" id="dutySave" class="primary-btn">Αποθήκευση</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Colour theme -->
+<dialog id="themeSheet" class="sheet" aria-labelledby="themeTitle">
+  <div class="sheet__inner">
+    <div class="sheet__bar">
+      <h2 id="themeTitle">Εμφάνιση</h2>
+      <button type="button" id="themeClose" class="icon-btn" aria-label="Κλείσιμο">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body" id="themeBody"></div>
+  </div>
+</dialog>
+
+<!-- iOS install instructions -->
+<dialog id="iosSheet" class="sheet" aria-labelledby="iosTitle">
+  <div class="sheet__inner">
+    <div class="sheet__bar">
+      <h2 id="iosTitle">Προσθήκη στην Αρχική Οθόνη</h2>
+      <button type="button" id="iosClose" class="icon-btn" aria-label="Κλείσιμο">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body">
+      <ol class="steps">
+        <li>Πατήστε το κουμπί <strong>Κοινή χρήση</strong>
+          <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          — αν δεν φαίνεται, είναι μέσα στο μενού <strong>⋯</strong>.</li>
+        <li>Κυλήστε και επιλέξτε <strong>«Προσθήκη στην Αρχική Οθόνη»</strong>.</li>
+        <li>Πατήστε <strong>Προσθήκη</strong>. Η εφαρμογή θα δουλεύει και χωρίς σύνδεση.</li>
+      </ol>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

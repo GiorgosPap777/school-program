@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Πρόγραμμα Καθηγητών — what differs from ../app.css, loaded after it.
+   The main colour, so the two apps cannot be mistaken for each other on a home
+   screen or open, and the few parts the student app has no use for.
+   ========================================================================== */
+
+/* Only the default theme. AMOLED, pink and «Δικά σας» are the student app's:
+   :not([data-theme]) keeps this off the page while one of them is on. */
+:root:not([data-theme]), [data-theme="default"] {
+  --accent:      #0f766e;
+  --accent-text: #ffffff;
+  --accent-soft: #e0f2ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]), [data-theme="default"] {
+    --accent:       #4fd1bd;
+    --accent-text:  #0b1020;
+    --accent-soft:  #12322f;
+    --status-strip: #2b7f73;
+  }
+}
+
+/* «Β2 Άλγεβρα»: the class is what a teacher scans for, the subject follows. */
+.slot__what { font-weight: 450; color: var(--muted); }
+
+/* Above a list that scrolls, so the search field stays put. */
+.sheet__tools { padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
+.sheet__tools .text-input { width: 100%; }
+
+.finder { display: flex; align-items: center; gap: 8px; }
+.finder .text-input { flex: 1; min-width: 0; }
+.finder .chip { flex: none; }
+.finder .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+/* Three grades, always on one line. */
+#gradeTools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 0; }
+#gradeTools .chip { padding-inline: 4px; text-align: center; }
+
+/* Colleagues, classes or rooms. */
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.seg__btn {
+  flex: 1; min-width: 0;
+  padding: 8px 4px;
+  border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.seg__btn.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+
+/* A row with nothing behind it to open. */
+.friend--still { cursor: default; }
+.friends .daylabel { margin-top: 6px; }
+.friends > .conflict { margin: 0; }
+.friends-foot:not(:has(> :not([hidden]))) { display: none; }
+
+/* An entry of the teacher's own outside the hours: a break, or all day. */
+.duty {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 7px 13px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-size: .88rem;
+}
+.duty__when { flex: none; color: var(--muted); font-size: .78rem; }
+.duty__when span { font-variant-numeric: tabular-nums; }
+.duty__what { min-width: 0; font-weight: 600; }
+.duty--past { opacity: .55; }
+.duty--now { border: 1px solid var(--now-edge); background: var(--now-bg); }
+
+table.grid tr.grid__extra td, table.grid tr.grid__extra th { padding: 3px 7px; font-size: .92em; }
+table.grid tr.grid__extra td { color: var(--accent-ink); font-weight: 600; }
+
+/* The whole line opens the entry; only its ✕ deletes it. */
+.change__open {
+  flex: 1; min-width: 0;
+  padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.chips + .text-field, .text-field + .text-field { margin-top: 10px; }
+
+/* One button more than the student app, and the smallest phones have no room
+   for the title beside five of them. */
+@media (max-width: 359px) {
+  .app-bar__actions { gap: 0; }
+  .app-bar .icon-btn { width: 33px; }
+}

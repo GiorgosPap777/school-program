@@ -19,6 +19,9 @@ WORKDIR /usr/share/nginx/html
 COPY index.html app.css app.js sw.js manifest.webmanifest ./
 COPY icons/ ./icons/
 COPY data/schedule.json ./data/
+# The teachers' app. Its app.css and data are links to the two above, so a
+# folder mounted over data/ updates both.
+COPY teachers/ ./teachers/
 
 EXPOSE 80
 

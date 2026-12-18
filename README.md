@@ -9,6 +9,9 @@ The school publishes its timetable as an aSc Timetables PDF — 50 pages this
 revision — where a single student's week is spread across three separate pages. This app does that merge for
 them.
 
+A second app in `teachers/` reads the same file the other way round, for the
+teachers: see *The teachers' app*.
+
 ---
 
 ## Running it
@@ -19,7 +22,8 @@ There is no build step. Any static file server works:
 python3 -m http.server 8080
 ```
 
-Then open <http://localhost:8080>. For a real install prompt and offline support
+Then open <http://localhost:8080>, or <http://localhost:8080/teachers/> for the
+teachers' app. For a real install prompt and offline support
 the page must be served over `https://` or from `localhost` — service workers are
 disabled on plain `http://` to any other host.
 
@@ -34,9 +38,9 @@ nginx plus the static app, and already sends the cache headers described below �
 your outer proxy only has to avoid overriding them.
 
 It also sends a Content-Security-Policy that allows nothing but this site, plus
-the one inline script in `index.html`'s `<head>` by its hash. Change that
+the one inline script in each app's `<head>` by its hash. Change that
 script and the hash in `docker/default.conf` has to change with it;
-`app.test.mjs` fails and prints the new one until it does. A path that is not a
+`app.test.mjs` or `teachers.test.mjs` fails and prints the new one until it does. A path that is not a
 file is a 404 rather than `index.html`, so a misnamed `schedule.json` fails as
 missing instead of as «not valid JSON».
 
@@ -130,6 +134,10 @@ so without a bump the old files stay cached on every installed phone.
 `node tools/test/sw.test.mjs` fails if the two drift apart. A new timetable on
 its own needs no bump: `data/schedule.json` is fetched network-first.
 
+The teachers' app has a version of its own, in `teachers/app.js` and
+`teachers/sw.js`. It uses the student app's `app.css`, so **a change to `app.css`
+bumps both apps.**
+
 ---
 
 ## Updating the schedule (most weeks)
@@ -154,10 +162,12 @@ its own needs no bump: `data/schedule.json` is fetched network-first.
    ```bash
    python3 tools/test/schedule.test.py
    node tools/test/app.test.mjs
+   node tools/test/teachers.test.mjs
    ```
 
 5. Publish: copy `data/schedule.json` into the folder mounted over `data/` on
-   the server (see *Docker*). No new image and no `APP_VERSION` bump. Every
+   the server (see *Docker*). No new image and no `APP_VERSION` bump, and the
+   one file covers both apps. Every
    installed app takes it on its next open, or within half an hour of being
    brought back to the screen.
 
@@ -249,9 +259,11 @@ manifest.webmanifest
 data/schedule.json        the only file that changes per revision (mounted on the server)
 data/report.txt           import report, regenerated with the data
 icons/                    generated PNG icon set
+teachers/                 the teachers' app: own page, script, worker, icons and
+                          teachers.css; app.css and data are links to the above
 tools/pdf2schedule.py     PDF → schedule.json
 tools/aliases.json        subject / room / group normalisation tables
-tools/make_icons.py       regenerates icons/
+tools/make_icons.py       regenerates both apps' icons/
 tools/test/               tests and fixtures
 ```
 
@@ -556,6 +568,55 @@ list with «Το τμήμα δεν υπάρχει στο νέο πρόγραμμ
 
 ---
 
+## The teachers' app
+
+`teachers/` is an app of its own, with its own address, icon, colour and
+version. A teacher picks their name and gets their week: class, subject, room,
+gaps, and what is on now. Nothing in it changes what a student sees, and the two
+share no storage.
+
+**One container serves both.** `docker/default.conf` picks the folder by host
+name: anything starting `kathigites.` gets `teachers/`, every other name gets the
+student app, where `/teachers/` is a 404. `teachers/app.css` and `teachers/data`
+are symlinks to the student app's, so one published `schedule.json` updates both.
+
+**Everything comes from the students' PDF.** `buildStaff()` turns the classes'
+lessons round into one week per teacher, and `buildRooms()` into one per room:
+
+- A name loses any post the school appends («Δ/ ΝΤΡΙΑ», «(ΥΠ/ΝΤΗΣ)»), which the
+  PDF breaks up differently from week to week. The saved name has to survive that.
+- A τμήμα ένταξης teacher is shown the class's lesson, its room and «μαζί με …»
+  the class's teacher, who is told of them in turn. If their own page names
+  another subject that hour, the row says so. If the class has nothing that
+  hour, the hour is theirs alone.
+- The same subject in two classes at one hour is one lesson taught to both.
+  Different subjects are a «Ταυτόχρονα» warning.
+- A teacher with no lesson in a new timetable keeps their name, and is told. A
+  one-week timetable with someone away must not log them out.
+
+**🔍 «Σχολείο»** answers three questions about any hour, starting from the one
+running now: where a colleague is, or who is free (those in a gap between two
+lessons first, as the likeliest to be in the building); what each class has; and
+which rooms are free, and until when. A tap on a teacher or a class opens their
+whole week. A room is only as free as the timetable knows, and the list says so.
+It also names any lesson whose room the PDF does not give (Α2γαλ).
+
+**📅 «Εφημερίες και σημειώσεις»** holds what the students' PDF has not got: an
+entry for any hour, break or whole day, repeated every week until it is deleted,
+on that phone only (`gel7t.duties.v1`). In a free hour it takes the place of
+«Κενό»; under a lesson it is a note; in a break it gets a row between the hours.
+The day is not over while one is still to come. Entries go by day and hour, not
+by lesson, so a new timetable leaves them alone.
+
+**Shared functions are copied, not imported.** There is no build step, and a
+module both apps load would be a student-app change every time. So
+`teachers/app.js` carries its own copy of the clock, loading, updating and theme
+code, and `teachers.test.mjs` compares every function of the same name in the two
+files. Fix a bug in one and the test fails until the other has it too. The few
+that differ on purpose are listed in `OWN` there. `sw.js` is held to the same.
+
+---
+
 ## Bandwidth
 
 Sized for a slow home uplink, because that is what this usually ships from.
@@ -598,6 +659,7 @@ Keep `gzip on` in whatever proxy sits in front — `schedule.json` is 90 KB raw 
 ```bash
 node tools/test/sw.test.mjs           # service worker caching strategies
 node tools/test/app.test.mjs          # merge + clock logic, every pickable selection
+node tools/test/teachers.test.mjs     # the teachers' app, and that the two have not drifted apart
 python3 tools/test/schedule.test.py   # data invariants
 ```
 
@@ -619,6 +681,11 @@ did to the changes and then asks for them back. The update cases check that a
 new timetable comes in on its own with one line, waits out edit mode, and that
 the «ίσχυε έως» popup waits on the startup check; and that a new app version is
 not handed over in edit mode, from an unloading page, or on a first install.
+
+`teachers.test.mjs` does the same for `teachers/app.js`: every lesson is in its
+teacher's week, nobody is in two places, a room is free exactly when no lesson is
+in it, and every list and week draws for every hour. It also holds the two apps
+to the same copy of what they share.
 
 `tools/test/make_fixtures.py` builds the schedule variants used to exercise the
 update path by hand (a newer revision, one that drops a track, one that introduces

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the PWA icon set. Standard library only — no Pillow, no build step.
+"""Generate both apps' PWA icon sets. Standard library only — no Pillow, no build step.
 
     python3 tools/make_icons.py
 
@@ -13,9 +13,13 @@ import struct
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICONS = os.path.join(os.path.dirname(HERE), "icons")
+ROOT = os.path.dirname(HERE)
 
-BG = (0x1D, 0x4E, 0xD8)       # blue-700, matches --accent / theme-color
+# Each app's folder and background, which matches its --accent / theme-color.
+APPS = [
+    (os.path.join(ROOT, "icons"), (0x1D, 0x4E, 0xD8)),              # blue-700
+    (os.path.join(ROOT, "teachers", "icons"), (0x0F, 0x76, 0x6E)),  # teal-700
+]
 BAR = (0xFF, 0xFF, 0xFF)
 NOW = (0xF5, 0x9E, 0x0B)      # amber-500, the "τώρα" highlight
 SS = 4                        # supersampling factor
@@ -92,8 +96,8 @@ class Canvas:
         return len(png)
 
 
-def draw(size, corner=0.22, art_pad=0.20):
-    """Render the icon at `size`.
+def draw(size, background, corner=0.22, art_pad=0.20):
+    """Render the icon at `size` on `background`.
 
     `corner` is the background's corner radius as a fraction of the side (0 for
     a full-bleed square). `art_pad` is the margin around the bars, also as a
@@ -102,7 +106,7 @@ def draw(size, corner=0.22, art_pad=0.20):
     """
     s = size * SS
     c = Canvas(s)
-    c.rounded_rect(0, 0, s, s, s * corner, BG)
+    c.rounded_rect(0, 0, s, s, s * corner, background)
 
     # Five period bars, the middle one highlighted as "now".
     pad = s * art_pad
@@ -120,7 +124,6 @@ def draw(size, corner=0.22, art_pad=0.20):
 
 
 def main():
-    os.makedirs(ICONS, exist_ok=True)
     targets = [
         # name,                 size, corner, art_pad, opaque
         ("icon-192.png",         192,   0.22,    0.20, False),
@@ -132,12 +135,15 @@ def main():
         ("apple-touch-icon.png", 180,   0.00,    0.20, True),
         ("favicon-32.png",        32,   0.22,    0.16, False),
     ]
-    for name, size, corner, art_pad, opaque in targets:
-        c = draw(size, corner=corner, art_pad=art_pad)
-        if opaque:
-            c = c.flatten(BG)
-        n = c.write_png(os.path.join(ICONS, name))
-        print("  %-22s %4dx%-4d %6d bytes" % (name, size, size, n))
+    for folder, background in APPS:
+        os.makedirs(folder, exist_ok=True)
+        print(os.path.relpath(folder, ROOT))
+        for name, size, corner, art_pad, opaque in targets:
+            c = draw(size, background, corner=corner, art_pad=art_pad)
+            if opaque:
+                c = c.flatten(background)
+            n = c.write_png(os.path.join(folder, name))
+            print("  %-22s %4dx%-4d %6d bytes" % (name, size, size, n))
 
 
 if __name__ == "__main__":
