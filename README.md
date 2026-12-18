@@ -575,7 +575,8 @@ version. A teacher picks their name and gets their week: class, subject, room,
 gaps, and what is on now. Nothing in it changes what a student sees, and the two
 share no storage.
 
-**One container serves both.** `docker/default.conf` picks the folder by host
+**One container serves both.** It is live at <https://kathigites.gpap.cloud>.
+`docker/default.conf` picks the folder by host
 name: anything starting `kathigites.` gets `teachers/`, every other name gets the
 student app, where `/teachers/` is a 404. `teachers/app.css` and `teachers/data`
 are symlinks to the student app's, so one published `schedule.json` updates both.
