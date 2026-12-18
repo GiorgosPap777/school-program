@@ -14,7 +14,7 @@
 /* -------------------------------------------------------------- configuration */
 
 // Its own version, apart from the student app's. Keep sw.js's in step.
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 /* The students' file, on this app's own address: `data` is a link to the same
    folder, so one published timetable updates both apps. */
@@ -31,6 +31,8 @@ const STALE_ACK_DELAY_MS = 2000;
 const STALE_HOLD_MS = 4000;
 const KEY_LAST_CHECK = 'gel7t.lastcheck.v1';
 const KEY_PENDING = 'gel7t.pending.v1';
+// Set once the note about the top buttons has been read.
+const KEY_WELCOMED = 'gel7t.welcomed.v1';
 // index.html reads this one too, before anything is drawn — see the <head>.
 const KEY_THEME = 'gel7t.theme.v1';
 
@@ -60,7 +62,7 @@ const state = {
   dutyEditing: -1,
   // The «Σχολείο» sheet: which list it shows, at which hour (null follows the
   // clock), and whose week is open over the list, if any.
-  school: { tab: 'people', at: null, query: '', freeOnly: false, grade: null, open: null, day: 0 },
+  school: { tab: 'people', at: null, query: '', freeOnly: false, grade: null, open: null, day: 0, picking: false },
   pickerMode: 'pick',
   pickerQuery: '',
   view: 'today',
@@ -800,6 +802,7 @@ function render() {
   renderStaleAlert(date);
   $('tab-today').textContent = todayTabLabel(status, rolled, listedDay);
   renderStatusCard(date, status, rolled, listedDay);
+  renderWelcome();
   renderMyDay($('todayList'), listedDay, status, rolled);
   renderDayStrip(status);
   renderMyDay($('weekList'), state.weekDay, status);
@@ -922,6 +925,31 @@ function renderStatusCard(date, status, rolled, listedDay) {
     : nextAt < 0 ? 'Δεν έχετε άλλες ώρες σήμερα'
     : status.current >= 0 ? 'Κενό' : 'Διάλειμμα';
   card.innerHTML = dayLine + headline(head) + detail(next) + detail(allDay && `Όλη τη μέρα: ${allDay}`);
+}
+
+/** What the two buttons at the top are for, said once: they are icons with no
+    words on them, and nobody will be there to show a teacher round. */
+function renderWelcome() {
+  const card = $('welcome');
+  card.hidden = !!load(KEY_WELCOMED, false);
+  if (card.hidden || card.children.length) return;
+  for (const [button, text, open] of [
+    ['schoolBtn', 'Πού είναι ένας συνάδελφος, τι μάθημα έχει ένα τμήμα, ποια αίθουσα είναι ελεύθερη.', openSchool],
+    ['dutyBtn', 'Εφημερίες και σημειώσεις σας, μέσα στο πρόγραμμα.', openDuties],
+  ]) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'welcome__row';
+    row.innerHTML = `${$(button).innerHTML}<span>${esc(text)}</span>`;
+    row.addEventListener('click', open);
+    card.appendChild(row);
+  }
+  const ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'ghost-btn';
+  ok.textContent = 'Εντάξει';
+  ok.addEventListener('click', () => { save(KEY_WELCOMED, true); renderWelcome(); });
+  card.appendChild(ok);
 }
 
 /** Whether the break before hour `i` (0-based) is the one running now. The
@@ -1260,14 +1288,43 @@ function schoolWhen(status, at) {
   const main = at.live ? `Τώρα · ${hour}`
     : today ? `${at.pinned ? 'Σήμερα' : 'Επόμενη'} · ${hour}`
     : `${dayHeading(status, at.d)} · ${hour}`;
-  return `<p class="friends-head__main">${esc(main)}</p>`
-    + `<p class="friends-head__sub">${esc(period.start)}–${esc(period.end)}</p>`;
+  return `<span class="friends-head__main">${esc(main)}</span>`
+    + `<span class="friends-head__sub">${esc(period.start)}–${esc(period.end)} ▾</span>`;
+}
+
+/** The whole week's hours at once, to go straight to one of them: with ‹ › on
+    their own, «who is free on Thursday, 3rd hour» was a dozen taps away. */
+function renderHourPick(at, status) {
+  const pick = $('schoolPick');
+  pick.hidden = !state.school.picking;
+  $('schoolWhen').setAttribute('aria-expanded', String(state.school.picking));
+  pick.innerHTML = '';
+  if (pick.hidden) return;
+  const { days, periods } = state.schedule;
+  pick.style.gridTemplateColumns = `repeat(${days.length}, 1fr)`;
+  days.forEach((name, d) => {
+    const head = document.createElement('span');
+    head.className = 'hourpick__day';
+    head.textContent = DAY_SHORT[d] || name;
+    pick.appendChild(head);
+  });
+  periods.forEach((period, p) => days.forEach((name, d) => {
+    const live = status.schoolDay && d === status.dayIdx && p === status.current;
+    const btn = chip({ text: `${p + 1}η`, on: d === at.d && p === at.p, onClick: () => {
+      state.school.at = live ? null : { d, p };
+      state.school.picking = false;
+      renderSchool();
+    } });
+    if (live) btn.className += ' is-live';
+    btn.setAttribute('aria-label', `${name}, ${p + 1}η ώρα${live ? ', τώρα' : ''}`);
+    pick.appendChild(btn);
+  }));
 }
 
 function openSchool() {
   if (!state.schedule || !state.teacher) return;
   // Opened afresh, it answers «now»: last time's hour would pass for it.
-  Object.assign(state.school, { at: null, open: null, query: '' });
+  Object.assign(state.school, { at: null, open: null, query: '', picking: false });
   $('schoolSearch').value = '';
   renderSchool();
   if (!$('schoolSheet').open) $('schoolSheet').showModal();
@@ -1303,6 +1360,7 @@ function renderSchool() {
   const at = schoolMoment(status);
   $('schoolWhen').innerHTML = schoolWhen(status, at);
   $('schoolNow').hidden = !at.pinned;
+  renderHourPick(at, status);
   $('peopleTools').hidden = s.tab !== 'people';
   $('gradeTools').hidden = s.tab !== 'classes';
   $('freeOnly').setAttribute('aria-pressed', String(s.freeOnly));
@@ -1331,7 +1389,8 @@ function colleagueAt(person, at, status) {
     const gone = status.schoolDay && at.d === status.dayIdx && status.mins >= hm(periods[last].end);
     return { rank: 2, none: `${gone ? 'Τελείωσε' : 'Τελειώνει'} στις ${periods[last].end}`, meta: [] };
   }
-  return { rank: 1, none: 'Κενό', meta: [] };
+  const next = row.findIndex((x, i) => i > at.p && x);
+  return { rank: 1, none: `Κενό ως τις ${periods[next].start} (${next + 1}η ώρα)`, meta: [] };
 }
 
 const FREE_HEADINGS = { 1: 'Κενό ανάμεσα σε μαθήματα', 2: 'Πριν ή μετά τις ώρες τους', 3: 'Χωρίς ώρες αυτή τη μέρα' };
@@ -1599,8 +1658,11 @@ function renderDutyForm(body) {
     chip({ text: 'Όλα τα διαλείμματα', on: breaks.every(has), onClick: toggle(breaks) }),
     chip({ text: 'Πριν την 1η ώρα', on: has('b0'), onClick: toggle(['b0']) }),
   ]));
+  // What they already have then, so a free hour is not picked from memory.
+  const person = state.staff.get(state.teacher.key);
+  const taken = (i) => person && person.grid[draft.d] && person.grid[draft.d][i];
   body.appendChild(field('Ώρες', '', periods.map((_, i) =>
-    chip({ text: `${i + 1}η`, on: has(`p${i + 1}`), onClick: toggle([`p${i + 1}`]) }))));
+    chip({ text: `${i + 1}η`, sub: taken(i) ? lessonClass(taken(i)) : '—', on: has(`p${i + 1}`), onClick: toggle([`p${i + 1}`]) }))));
   body.appendChild(field('Διαλείμματα', '', breaks.map((k, i) =>
     chip({ text: `${periods[i].end}–${periods[i + 1].start}`, on: has(k), onClick: toggle([k]) }))));
   checkDuty();
@@ -1658,6 +1720,7 @@ function renderPicker() {
   // Nothing to close onto until a name is picked.
   $('pickerClose').hidden = !state.teacher;
   $('pickerTools').hidden = summary;
+  $('picker').classList.toggle('sheet--tall', !summary);
   $('pickerSearch').value = state.pickerQuery;
   if (summary) renderSummary();
   else renderNames();
@@ -1685,7 +1748,7 @@ function renderSummary() {
     person.post && ['', person.post],
     ['Μαθήματα', about.subjects.join(', ')],
     ['Τμήματα', about.classes.map(className).join(', ')],
-    ['Σύνολο', hoursText(about.hours) + (about.support ? `, οι ${about.support} ενισχυτική` : '')],
+    ['Σύνολο', hoursText(about.hours) + (about.support ? ` (${about.support} σε ενισχυτική)` : '')],
   ].filter(Boolean);
   const li = document.createElement('li');
   li.className = 'myclass';
@@ -2286,6 +2349,17 @@ function closeOnBackdrop(dialog, allowed = () => true) {
   });
 }
 
+/** The phone's back button, and Esc, close an open sheet. With something open
+    inside it — one class's week, an entry being written — they go back to the
+    sheet's list first, as its own ‹ does. */
+function stepBack(dialog, inside, back) {
+  dialog.addEventListener('cancel', (event) => {
+    if (event.target !== dialog || !inside()) return;
+    event.preventDefault();
+    back();
+  });
+}
+
 function wire() {
   document.querySelectorAll('.tabs__btn').forEach((btn) => {
     btn.addEventListener('click', () => setView(btn.dataset.view));
@@ -2316,7 +2390,10 @@ function wire() {
   $('schoolPrev').addEventListener('click', () => stepSchool(-1));
   $('schoolNext').addEventListener('click', () => stepSchool(1));
   $('schoolNow').addEventListener('click', () => { state.school.at = null; renderSchool(); });
-  $('schoolBack').addEventListener('click', () => { state.school.open = null; renderSchool(); });
+  $('schoolWhen').addEventListener('click', () => { state.school.picking = !state.school.picking; renderSchool(); });
+  const toSchoolList = () => { state.school.open = null; renderSchool(); };
+  $('schoolBack').addEventListener('click', toSchoolList);
+  stepBack($('schoolSheet'), () => !!state.school.open, toSchoolList);
   $('schoolSearch').addEventListener('input', (event) => {
     state.school.query = event.target.value;
     renderSchool();
@@ -2326,7 +2403,9 @@ function wire() {
     renderSchool();
   });
 
-  $('dutyBack').addEventListener('click', () => { state.draft = null; renderDuties(); });
+  const toDutyList = () => { state.draft = null; renderDuties(); };
+  $('dutyBack').addEventListener('click', toDutyList);
+  stepBack($('dutySheet'), () => !!state.draft, toDutyList);
   $('dutySave').addEventListener('click', saveDuty);
 
   // Closing the picker with Esc must not leave a blank app.

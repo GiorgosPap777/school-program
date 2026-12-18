@@ -355,7 +355,7 @@ await test('a colleague with no lesson: how likely they are to be in', () => {
   const status = app('clockStatus')(state.schedule, new Date('2026-09-14T11:00'));
   const rank = (d, p) => app('colleagueAt')(maria, { d, p }, status);
   assert.equal(rank(0, 0).rank, 0);
-  assert.equal(rank(0, 1).none, 'Κενό');
+  assert.equal(rank(0, 1).none, 'Κενό ως τις 09:45 (3η ώρα)');
   assert.equal(rank(0, 3).none, 'Τελείωσε στις 10:30');
   assert.equal(rank(1, 0).none, 'Δεν έχει ώρες αυτή τη μέρα');
 });
@@ -436,7 +436,7 @@ await test('the stylesheet and the timetable are the student app\'s own', () => 
 
 await test('nothing is stored under the student app\'s names', () => {
   const keys = [...source.matchAll(/'(gel7[^']*)'/g)].map((m) => m[1]);
-  assert.equal(keys.length, 7, 'KEY_* constants');
+  assert.equal(keys.length, 8, 'KEY_* constants');
   assert.deepEqual(keys.filter((k) => !k.startsWith('gel7t.')), []);
 });
 

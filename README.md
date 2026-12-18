@@ -598,16 +598,27 @@ lessons round into one week per teacher, and `buildRooms()` into one per room:
 **🔍 «Σχολείο»** answers three questions about any hour, starting from the one
 running now: where a colleague is, or who is free (those in a gap between two
 lessons first, as the likeliest to be in the building); what each class has; and
-which rooms are free, and until when. A tap on a teacher or a class opens their
-whole week. A room is only as free as the timetable knows, and the list says so.
-It also names any lesson whose room the PDF does not give (Α2γαλ).
+which rooms are free, and until when. The arrows move an hour at a time and a tap
+on the hour itself opens the week as a grid, to jump straight to one. A tap on a
+teacher or a class opens their whole week. A room is only as free as the
+timetable knows, and the list says so. It also names any lesson whose room the
+PDF does not give (Α2γαλ).
 
 **📅 «Εφημερίες και σημειώσεις»** holds what the students' PDF has not got: an
 entry for any hour, break or whole day, repeated every week until it is deleted,
 on that phone only (`gel7t.duties.v1`). In a free hour it takes the place of
 «Κενό»; under a lesson it is a note; in a break it gets a row between the hours.
+The form shows, under each hour, the class the teacher already has then.
 The day is not over while one is still to come. Entries go by day and hour, not
 by lesson, so a new timetable leaves them alone.
+
+**The first time**, a card under the status says what those two icons are for, and
+opens them. It stays until «Εντάξει», then never returns (`gel7t.welcomed.v1`).
+
+**Sheets that hold a search box keep their height** (`sheet--tall`). Sized to
+their contents, one result shrank the sheet to the bottom of the screen and put
+the search box behind the keyboard. Android's back button, and Esc, go from a
+person's week or an open form back to the list, and only then close the sheet.
 
 **Shared functions are copied, not imported.** There is no build step, and a
 module both apps load would be a student-app change every time. So

@@ -2,10 +2,17 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Πρόγραμμα Καθηγητών — 7ο ΓΕΛ Ηρακλείου</title>
 <meta name="description" content="Το εβδομαδιαίο πρόγραμμα κάθε καθηγητή του 7ου ΓΕΛ Ηρακλείου, με ζωντανή επισήμανση της τρέχουσας ώρας.">
 <meta name="robots" content="noindex">
+<!-- The card a chat app shows for the link. It wants full addresses. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kathigites.gpap.cloud/">
+<meta property="og:title" content="Πρόγραμμα Καθηγητών — 7ο ΓΕΛ Ηρακλείου">
+<meta property="og:description" content="Το εβδομαδιαίο σας πρόγραμμα στο κινητό: τμήμα, μάθημα, αίθουσα και κενά, για κάθε καθηγητή του σχολείου.">
+<meta property="og:image" content="https://kathigites.gpap.cloud/icons/icon-512.png">
+<meta property="og:locale" content="el_GR">
 <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -86,6 +93,7 @@
 
   <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
     <div id="statusCard" class="status"></div>
+    <div id="welcome" class="welcome" hidden></div>
     <ol id="todayList" class="periods"></ol>
   </section>
 
@@ -132,7 +140,7 @@
 </dialog>
 
 <!-- The whole school at one hour: colleagues, classes, rooms — or one week -->
-<dialog id="schoolSheet" class="sheet" aria-labelledby="schoolTitle">
+<dialog id="schoolSheet" class="sheet sheet--tall" aria-labelledby="schoolTitle">
   <div class="sheet__inner">
     <div class="sheet__bar">
       <button type="button" id="schoolBack" class="icon-btn" aria-label="Πίσω στη λίστα" hidden>
@@ -154,11 +162,12 @@
           <button type="button" id="schoolPrev" class="icon-btn" aria-label="Προηγούμενη ώρα">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           </button>
-          <div class="friends-head__when" id="schoolWhen" aria-live="polite"></div>
+          <button type="button" class="friends-head__when" id="schoolWhen" aria-expanded="false" aria-controls="schoolPick" title="Επιλογή ώρας"></button>
           <button type="button" id="schoolNext" class="icon-btn" aria-label="Επόμενη ώρα">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </button>
         </div>
+        <div id="schoolPick" class="hourpick" hidden></div>
         <div class="friends-foot">
           <button type="button" id="schoolNow" class="ghost-btn" hidden>Πίσω στην τωρινή ώρα</button>
         </div>

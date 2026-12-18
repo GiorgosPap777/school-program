@@ -24,6 +24,16 @@
 /* «Β2 Άλγεβρα»: the class is what a teacher scans for, the subject follows. */
 .slot__what { font-weight: 450; color: var(--muted); }
 
+/* A sheet with a search field keeps its height whatever the search finds.
+   Sized to its content, one result shrank it to a strip at the foot of the
+   screen, which is where the phone's keyboard is. */
+.sheet--tall .sheet__inner { height: 88dvh; }
+/* Safari draws its own search field, padding and all, unless told not to. */
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+
+/* Nothing to say until a name is picked. */
+.status:empty { display: none; }
+
 /* Above a list that scrolls, so the search field stays put. */
 .sheet__tools { padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
 .sheet__tools .text-input { width: 100%; }
@@ -43,9 +53,42 @@
   padding: 8px 4px;
   border: 0; border-radius: 9px;
   background: transparent; color: var(--muted);
-  font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+  /* The vw stops large text running one label into the next. */
+  font: inherit; font-size: min(.88rem, 3.9vw); font-weight: 600; cursor: pointer;
 }
 .seg__btn.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+
+/* The hour the lists are about, and behind it every hour of the week. */
+button.friends-head__when {
+  padding: 4px 6px; border: 0; border-radius: 10px;
+  background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.friends-head__when span { display: block; }
+.hourpick {
+  display: grid; gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.hourpick__day { text-align: center; font-size: .76rem; font-weight: 650; color: var(--muted); }
+.hourpick .chip { padding: 8px 0; border-radius: 9px; text-align: center; }
+.hourpick .chip.is-live:not(.is-on) { border-color: var(--now-edge); background: var(--now-bg); }
+
+/* What the top buttons are for, until «Εντάξει». */
+.welcome {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 8px 13px 12px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.welcome__row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 44px; padding: 5px 0;
+  border: 0; background: none;
+  color: var(--text); font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+}
+.welcome__row svg { flex: none; color: var(--accent-ink); }
+.welcome .ghost-btn { align-self: flex-end; }
 
 /* A row with nothing behind it to open. */
 .friend--still { cursor: default; }
@@ -80,6 +123,8 @@ table.grid tr.grid__extra td { color: var(--accent-ink); font-weight: 600; }
 
 /* One button more than the student app, and the smallest phones have no room
    for the title beside five of them. */
+/* And at large text sizes the title would run under them. */
+.app-bar__title { font-size: min(1.02rem, 4.6vw); }
 @media (max-width: 359px) {
   .app-bar__actions { gap: 0; }
   .app-bar .icon-btn { width: 33px; }
