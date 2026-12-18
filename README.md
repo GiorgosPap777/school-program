@@ -279,7 +279,7 @@ Everything is standard library / plain browser APIs. No npm, no pip, no bundler.
 {
   "schemaVersion": 1,
   "version": "2026-12-04",               // compared for update detection
-  "generatedAt": "2026-12-12T19:01:35+00:00",
+  "generatedAt": "2026-12-18T09:07:04+00:00",
   "sourceDate": "2026-12-04",            // the date printed in the PDF footer
   "validFrom": "2026-12-14",             // from the school's post title (the PDF's banner still says 7-12-26); no end date, so no validTo
   "days": ["Δευτέρα", "…"],
